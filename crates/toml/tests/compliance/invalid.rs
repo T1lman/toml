@@ -209,3 +209,21 @@ fn fuzzed_68144_error_span() {
     // atm bad escape values are reported as missing escape values
     assert_eq!(actual, "");
 }
+
+#[test]
+fn inline_table_newline_or_comment_around_equals() {
+    for input in [
+        "a = { b =\n1 }",
+        "a = { b # comment\n = 1 }",
+        "a = { b\n= 1 }",
+        "a = { b = # comment\n 1 }",
+    ] {
+        assert!(
+            input.parse::<crate::RustDocument>().is_err(),
+            "expected parse error for {input:?}"
+        );
+    }
+
+    let valid = "a = {\n  b = 1, # comment\n  c = 2,\n}";
+    assert!(valid.parse::<crate::RustDocument>().is_ok());
+}

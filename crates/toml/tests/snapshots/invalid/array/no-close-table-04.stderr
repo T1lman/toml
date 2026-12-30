@@ -9,6 +9,13 @@ TOML parse error at line 1, column 27
   |
 1 | no-close-table-04 = [1,{2]
   |                           ^
+unexpected newline in inline table key-value pair, expected `=`
+
+---
+TOML parse error at line 1, column 27
+  |
+1 | no-close-table-04 = [1,{2]
+  |                           ^
 unclosed inline table, expected `}`
 
 ---

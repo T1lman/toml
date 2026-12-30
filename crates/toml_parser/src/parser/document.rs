@@ -1003,12 +1003,28 @@ fn on_inline_table_open(
     while let Some(current_token) = tokens.next_token() {
         match current_token.kind() {
             TokenKind::Comment => {
+                if matches!(state, State::NeedsEquals | State::NeedsValue) {
+                    error.report_error(
+                        ParseError::new("unexpected comment in inline table key-value pair")
+                            .with_context(inline_table_open.span())
+                            .with_expected(state.expected())
+                            .with_unexpected(current_token.span().before()),
+                    );
+                }
                 on_comment(tokens, current_token, receiver, error);
             }
             TokenKind::Whitespace => {
                 receiver.whitespace(current_token.span(), error);
             }
             TokenKind::Newline => {
+                if matches!(state, State::NeedsEquals | State::NeedsValue) {
+                    error.report_error(
+                        ParseError::new("unexpected newline in inline table key-value pair")
+                            .with_context(inline_table_open.span())
+                            .with_expected(state.expected())
+                            .with_unexpected(current_token.span().before()),
+                    );
+                }
                 receiver.newline(current_token.span(), error);
             }
             TokenKind::Eof => {
